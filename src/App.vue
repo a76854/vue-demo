@@ -64,6 +64,14 @@ function markSubmitted() {
     </div>
 
     <button type="button" @click="markSubmitted">模拟提交 +1</button>
+
+    <!-- v-if / v-else-if / v-else 根据条件决定是否渲染元素 -->
+    <p v-if="submitted === 0">还没有人提交，快来抢占第一。</p>
+    <p v-else-if="rate === 100">全员提交完成，辛苦了！</p>
+    <p v-else>还有 {{ remaining }} 位同学未提交。</p>
+
+    <!-- v-show 只是切换 display，元素始终留在 DOM 中 -->
+    <p v-show="submitted > 0" class="hint">已经有人提交了，继续保持。</p>
   </section>
 </template>
 
@@ -127,6 +135,10 @@ a {
 
 .bar.done {
   background: #2f9e7f;
+}
+
+.hint {
+  color: #2f9e7f;
 }
 
 button {
