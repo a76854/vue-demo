@@ -6,7 +6,7 @@
  * ref：适合基本类型（数字、字符串等），脚本中读写要加 .value，模板中会自动解包。
  * reactive：适合对象，直接读写属性即可。
  */
-import { computed, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 
 const assignment = '个人主页'
 const today = new Date().toLocaleDateString('zh-CN')
@@ -77,6 +77,14 @@ const form = reactive({
   note: '',
 })
 
+/**
+ * 第 11 节：模板引用
+ * 官方文档：https://cn.vuejs.org/guide/essentials/template-refs.html
+ *
+ * 通过 ref 拿到真实的 DOM 元素；组件挂载完成后才有值。
+ */
+const studentIdInput = useTemplateRef<HTMLInputElement>('studentIdInput')
+
 /** 提交表单：把输入内容加入列表，然后清空表单 */
 function submitForm() {
   records.value.push({
@@ -92,6 +100,9 @@ function submitForm() {
   form.name = ''
   form.url = ''
   form.note = ''
+
+  // 操作真实 DOM：把焦点移回学号输入框
+  studentIdInput.value?.focus()
 }
 
 /**
@@ -159,7 +170,12 @@ watchEffect(() => {
     <h2>提交作业</h2>
     <!-- .prevent 阻止表单默认提交（刷新页面），改由 submitForm 处理 -->
     <form class="form" @submit.prevent="submitForm">
-      <input v-model.trim="form.studentId" placeholder="学号（必填）" required />
+      <input
+        ref="studentIdInput"
+        v-model.trim="form.studentId"
+        placeholder="学号（必填）"
+        required
+      />
       <input v-model.trim="form.name" placeholder="姓名（必填）" required />
       <input v-model.trim="form.url" placeholder="项目地址（必填）" required />
       <input v-model="form.note" placeholder="备注（选填）" />
