@@ -6,7 +6,19 @@
  * ref：适合基本类型（数字、字符串等），脚本中读写要加 .value，模板中会自动解包。
  * reactive：适合对象，直接读写属性即可。
  */
-import { computed, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, reactive, ref, watch, watchEffect } from 'vue'
+
+/**
+ * 第 12 节：组件基础
+ * 官方文档：https://cn.vuejs.org/guide/essentials/component-basics.html
+ *
+ * 把表单和单条记录拆成子组件：
+ * - 父组件通过 props 把数据传给子组件
+ * - 子组件通过 emit 把事件通知给父组件
+ */
+import HomeworkForm from './components/HomeworkForm.vue'
+import HomeworkItem from './components/HomeworkItem.vue'
+import type { Homework } from './types'
 
 const assignment = '个人主页'
 const today = new Date().toLocaleDateString('zh-CN')
@@ -19,16 +31,7 @@ const course = reactive({
   total: 40,
 })
 
-/** 一条提交记录的 TypeScript 类型，字段和页面上的信息一一对应 */
-interface Homework {
-  id: number
-  studentId: string
-  name: string
-  url: string
-  note: string
-}
-
-/** 提交记录列表：现在由下面的表单真实添加 */
+/** 提交记录列表：由子组件 HomeworkForm 提交后添加 */
 const records = ref<Homework[]>([])
 
 let nextId = 1
@@ -64,45 +67,9 @@ function clearRecords() {
   }
 }
 
-/**
- * 第 9 节：表单输入绑定
- * 官方文档：https://cn.vuejs.org/guide/essentials/forms.html
- *
- * v-model 是 :value + @input 的语法糖；.trim 会自动去掉首尾空格。
- */
-const form = reactive({
-  studentId: '',
-  name: '',
-  url: '',
-  note: '',
-})
-
-/**
- * 第 11 节：模板引用
- * 官方文档：https://cn.vuejs.org/guide/essentials/template-refs.html
- *
- * 通过 ref 拿到真实的 DOM 元素；组件挂载完成后才有值。
- */
-const studentIdInput = useTemplateRef<HTMLInputElement>('studentIdInput')
-
-/** 提交表单：把输入内容加入列表，然后清空表单 */
-function submitForm() {
-  records.value.push({
-    id: nextId++,
-    studentId: form.studentId,
-    name: form.name,
-    url: form.url,
-    note: form.note,
-  })
-
-  // 提交后清空表单，方便继续录入
-  form.studentId = ''
-  form.name = ''
-  form.url = ''
-  form.note = ''
-
-  // 操作真实 DOM：把焦点移回学号输入框
-  studentIdInput.value?.focus()
+/** 子组件 HomeworkForm 触发 submit 时执行 */
+function addHomework(item: Omit<Homework, 'id'>) {
+  records.value.push({ id: nextId++, ...item })
 }
 
 /**
@@ -168,19 +135,8 @@ watchEffect(() => {
 
   <section class="card">
     <h2>提交作业</h2>
-    <!-- .prevent 阻止表单默认提交（刷新页面），改由 submitForm 处理 -->
-    <form class="form" @submit.prevent="submitForm">
-      <input
-        ref="studentIdInput"
-        v-model.trim="form.studentId"
-        placeholder="学号（必填）"
-        required
-      />
-      <input v-model.trim="form.name" placeholder="姓名（必填）" required />
-      <input v-model.trim="form.url" placeholder="项目地址（必填）" required />
-      <input v-model="form.note" placeholder="备注（选填）" />
-      <button type="submit">提交作业</button>
-    </form>
+    <!-- 子组件通过 @submit 把表单数据交给父组件 -->
+    <HomeworkForm @submit="addHomework" />
   </section>
 
   <section class="card">
@@ -188,17 +144,14 @@ watchEffect(() => {
       <h2>提交记录</h2>
       <button type="button" class="ghost" @click="clearRecords">清空</button>
     </div>
-    <!-- v-for 遍历数组；:key 使用每条记录唯一的 id -->
+    <!-- 子组件通过 props 接收记录，通过 @remove 通知父组件删除 -->
     <ul v-if="records.length" class="records">
-      <li v-for="record in records" :key="record.id">
-        <div class="record-main">
-          <strong>{{ record.studentId }} {{ record.name }}</strong>
-          <a :href="record.url" target="_blank" rel="noopener">{{ record.url }}</a>
-          <span v-if="record.note" class="note">{{ record.note }}</span>
-        </div>
-        <!-- 删除需要知道是哪一条，所以把 id 传给方法 -->
-        <button type="button" class="delete" @click="removeRecord(record.id)">删除</button>
-      </li>
+      <HomeworkItem
+        v-for="record in records"
+        :key="record.id"
+        :record="record"
+        @remove="removeRecord"
+      />
     </ul>
     <p v-else>暂无提交记录。</p>
   </section>
@@ -270,45 +223,10 @@ a {
   color: #2f9e7f;
 }
 
-.form {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.form input {
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #d5d9e0;
-  border-radius: 6px;
-}
-
-.form input:focus {
-  border-color: #42b883;
-  outline: none;
-}
-
-.form button {
-  justify-self: start;
-}
-
 .records {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.records li {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid #eceef2;
-}
-
-.record-main {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
 }
 
 .list-head {
@@ -321,20 +239,6 @@ a {
 
 .list-head h2 {
   margin-bottom: 0;
-}
-
-.records li:last-child {
-  border-bottom: none;
-}
-
-.records a {
-  font-size: 0.9rem;
-  word-break: break-all;
-}
-
-.note {
-  color: #889;
-  font-size: 0.85rem;
 }
 
 button {
@@ -360,17 +264,5 @@ button.ghost {
 
 button.ghost:hover {
   background: #f2f4f7;
-}
-
-button.delete {
-  padding: 0.25rem 0.6rem;
-  border: 1px solid #e7b8b4;
-  background: transparent;
-  color: #c0392b;
-  font-size: 0.85rem;
-}
-
-button.delete:hover {
-  background: #fdecea;
 }
 </style>
