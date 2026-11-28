@@ -1,42 +1,28 @@
-# vue-project
+# Vue 3 基础教学项目
 
-This template should help get you started developing with Vue 3 in Vite.
+按 [Vue 3 官方教程](https://cn.vuejs.org/guide/introduction.html) 的基础章节，用一个贴近课堂的场景逐步讲解 Vue 3。
 
-## Recommended IDE Setup
+每个知识点对应一个 commit，可以用 `git log --oneline` 按顺序学习。
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## 运行
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## 教学目录
 
-```sh
-npm run build
-```
+1. 创建一个应用
+2. 模板语法
+3. 响应式基础
+4. 计算属性
+5. 类与样式绑定
+6. 条件渲染
+7. 列表渲染
+8. 事件处理
+9. 表单输入绑定
+10. 侦听器
+11. 模板引用
+12. 组件基础
+13. 生命周期
