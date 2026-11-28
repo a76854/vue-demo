@@ -53,6 +53,16 @@ function markSubmitted() {
     <!-- 模板中 ref 会自动解包，所以写 submitted，而不是 submitted.value -->
     <p>已提交 {{ submitted }} 人，共 {{ course.total }} 人</p>
     <p>未提交 {{ remaining }} 人，完成率 {{ rate }}%</p>
+
+    <!-- :class 对象语法：值为 true 的类名才会加上；:style 对象语法：属性名用驼峰写法 -->
+    <div class="progress">
+      <div
+        class="bar"
+        :class="{ done: rate === 100, doing: rate > 0 && rate < 100 }"
+        :style="{ width: rate + '%' }"
+      ></div>
+    </div>
+
     <button type="button" @click="markSubmitted">模拟提交 +1</button>
   </section>
 </template>
@@ -95,6 +105,28 @@ h2 {
 
 a {
   color: #2f9e7f;
+}
+
+.progress {
+  height: 10px;
+  margin: 0.75rem 0;
+  border-radius: 999px;
+  background: #e8ebef;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: #9aa4b2;
+  transition: width 0.3s ease;
+}
+
+.bar.doing {
+  background: #42b883;
+}
+
+.bar.done {
+  background: #2f9e7f;
 }
 
 button {
