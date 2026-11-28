@@ -28,22 +28,10 @@ interface Homework {
   note: string
 }
 
-/**
- * 提交记录列表：先用两条示例数据演示 v-for。
- * 渲染列表时要用唯一的 :key，帮助 Vue 高效更新 DOM。
- */
-const records = ref<Homework[]>([
-  {
-    id: 1,
-    studentId: '2024001',
-    name: '张三',
-    url: 'https://example.com/zhangsan',
-    note: '第一个交',
-  },
-  { id: 2, studentId: '2024002', name: '李四', url: 'https://example.com/lisi', note: '' },
-])
+/** 提交记录列表：现在由下面的表单真实添加 */
+const records = ref<Homework[]>([])
 
-let nextId = 100
+let nextId = 1
 
 /** 已提交人数由列表长度计算，数据和界面始终一致 */
 const submitted = computed(() => records.value.length)
@@ -60,7 +48,7 @@ const rate = computed(() => Math.round((submitted.value / course.total) * 100))
  * 官方文档：https://cn.vuejs.org/guide/essentials/event-handling.html
  *
  * v-on（简写 @）用来监听事件。
- * 写法一：@click="addSample"，绑定方法，事件对象会自动传入。
+ * 写法一：@click="clearRecords"，绑定方法，事件对象会自动传入。
  * 写法二：@click="removeRecord(record.id)"，内联调用，可以自己传参数。
  */
 function removeRecord(id: number) {
@@ -76,16 +64,34 @@ function clearRecords() {
   }
 }
 
-/** 演示：向列表追加一条示例记录 */
-function addSample() {
-  const n = records.value.length + 1
+/**
+ * 第 9 节：表单输入绑定
+ * 官方文档：https://cn.vuejs.org/guide/essentials/forms.html
+ *
+ * v-model 是 :value + @input 的语法糖；.trim 会自动去掉首尾空格。
+ */
+const form = reactive({
+  studentId: '',
+  name: '',
+  url: '',
+  note: '',
+})
+
+/** 提交表单：把输入内容加入列表，然后清空表单 */
+function submitForm() {
   records.value.push({
     id: nextId++,
-    studentId: `2024${String(n).padStart(3, '0')}`,
-    name: `示例同学${n}`,
-    url: 'https://example.com',
-    note: '',
+    studentId: form.studentId,
+    name: form.name,
+    url: form.url,
+    note: form.note,
   })
+
+  // 提交后清空表单，方便继续录入
+  form.studentId = ''
+  form.name = ''
+  form.url = ''
+  form.note = ''
 }
 </script>
 
@@ -116,8 +122,6 @@ function addSample() {
       ></div>
     </div>
 
-    <button type="button" @click="addSample">模拟提交一条</button>
-
     <!-- v-if / v-else-if / v-else 根据条件决定是否渲染元素 -->
     <p v-if="submitted === 0">还没有人提交，快来抢占第一。</p>
     <p v-else-if="rate === 100">全员提交完成，辛苦了！</p>
@@ -125,6 +129,18 @@ function addSample() {
 
     <!-- v-show 只是切换 display，元素始终留在 DOM 中 -->
     <p v-show="submitted > 0" class="hint">已经有人提交了，继续保持。</p>
+  </section>
+
+  <section class="card">
+    <h2>提交作业</h2>
+    <!-- .prevent 阻止表单默认提交（刷新页面），改由 submitForm 处理 -->
+    <form class="form" @submit.prevent="submitForm">
+      <input v-model.trim="form.studentId" placeholder="学号（必填）" required />
+      <input v-model.trim="form.name" placeholder="姓名（必填）" required />
+      <input v-model.trim="form.url" placeholder="项目地址（必填）" required />
+      <input v-model="form.note" placeholder="备注（选填）" />
+      <button type="submit">提交作业</button>
+    </form>
   </section>
 
   <section class="card">
@@ -212,6 +228,26 @@ a {
 
 .hint {
   color: #2f9e7f;
+}
+
+.form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.form input {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+}
+
+.form input:focus {
+  border-color: #42b883;
+  outline: none;
+}
+
+.form button {
+  justify-self: start;
 }
 
 .records {
