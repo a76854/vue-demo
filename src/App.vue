@@ -55,7 +55,28 @@ const submitted = computed(() => records.value.length)
 const remaining = computed(() => course.total - submitted.value)
 const rate = computed(() => Math.round((submitted.value / course.total) * 100))
 
-/** 演示：向列表追加一条示例记录（事件处理下一节展开） */
+/**
+ * 第 8 节：事件处理
+ * 官方文档：https://cn.vuejs.org/guide/essentials/event-handling.html
+ *
+ * v-on（简写 @）用来监听事件。
+ * 写法一：@click="addSample"，绑定方法，事件对象会自动传入。
+ * 写法二：@click="removeRecord(record.id)"，内联调用，可以自己传参数。
+ */
+function removeRecord(id: number) {
+  // filter 返回新数组，再赋值回去，界面会自动更新
+  records.value = records.value.filter((record) => record.id !== id)
+}
+
+/** 清空全部记录，先弹窗确认 */
+function clearRecords() {
+  if (records.value.length === 0) return
+  if (confirm('确定清空全部记录吗？')) {
+    records.value = []
+  }
+}
+
+/** 演示：向列表追加一条示例记录 */
 function addSample() {
   const n = records.value.length + 1
   records.value.push({
@@ -107,13 +128,20 @@ function addSample() {
   </section>
 
   <section class="card">
-    <h2>提交记录</h2>
+    <div class="list-head">
+      <h2>提交记录</h2>
+      <button type="button" class="ghost" @click="clearRecords">清空</button>
+    </div>
     <!-- v-for 遍历数组；:key 使用每条记录唯一的 id -->
     <ul v-if="records.length" class="records">
       <li v-for="record in records" :key="record.id">
-        <strong>{{ record.studentId }} {{ record.name }}</strong>
-        <a :href="record.url" target="_blank" rel="noopener">{{ record.url }}</a>
-        <span v-if="record.note" class="note">{{ record.note }}</span>
+        <div class="record-main">
+          <strong>{{ record.studentId }} {{ record.name }}</strong>
+          <a :href="record.url" target="_blank" rel="noopener">{{ record.url }}</a>
+          <span v-if="record.note" class="note">{{ record.note }}</span>
+        </div>
+        <!-- 删除需要知道是哪一条，所以把 id 传给方法 -->
+        <button type="button" class="delete" @click="removeRecord(record.id)">删除</button>
       </li>
     </ul>
     <p v-else>暂无提交记录。</p>
@@ -194,10 +222,29 @@ a {
 
 .records li {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid #eceef2;
+}
+
+.record-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.list-head h2 {
+  margin-bottom: 0;
 }
 
 .records li:last-child {
@@ -225,5 +272,29 @@ button {
 
 button:hover {
   background: #369b6f;
+}
+
+button.ghost {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #d5d9e0;
+  background: transparent;
+  color: #667;
+  font-size: 0.85rem;
+}
+
+button.ghost:hover {
+  background: #f2f4f7;
+}
+
+button.delete {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #e7b8b4;
+  background: transparent;
+  color: #c0392b;
+  font-size: 0.85rem;
+}
+
+button.delete:hover {
+  background: #fdecea;
 }
 </style>
