@@ -6,7 +6,7 @@
  * ref：适合基本类型（数字、字符串等），脚本中读写要加 .value，模板中会自动解包。
  * reactive：适合对象，直接读写属性即可。
  */
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 const assignment = '个人主页'
 const today = new Date().toLocaleDateString('zh-CN')
@@ -21,6 +21,13 @@ const course = reactive({
 
 /** 已提交人数：基本类型适合用 ref */
 const submitted = ref(0)
+
+/**
+ * 计算属性：依赖 submitted 自动更新。
+ * computed 有缓存，依赖不变时重复读取不会重新计算。
+ */
+const remaining = computed(() => course.total - submitted.value)
+const rate = computed(() => Math.round((submitted.value / course.total) * 100))
 
 /** 演示：提交人数 +1（事件处理第 8 节再详细讲） */
 function markSubmitted() {
@@ -45,6 +52,7 @@ function markSubmitted() {
     <h2>提交进度</h2>
     <!-- 模板中 ref 会自动解包，所以写 submitted，而不是 submitted.value -->
     <p>已提交 {{ submitted }} 人，共 {{ course.total }} 人</p>
+    <p>未提交 {{ remaining }} 人，完成率 {{ rate }}%</p>
     <button type="button" @click="markSubmitted">模拟提交 +1</button>
   </section>
 </template>
