@@ -13,6 +13,12 @@ const emit = defineEmits<{
   submit: [item: Omit<Homework, 'id'>]
 }>()
 
+/**
+ * 第 9 节：表单输入绑定
+ * 官方文档：https://cn.vuejs.org/guide/essentials/forms.html
+ *
+ * v-model 是 :value + @input 的语法糖；.trim 会自动去掉首尾空格。
+ */
 const form = reactive({
   studentId: '',
   name: '',
@@ -20,6 +26,12 @@ const form = reactive({
   note: '',
 })
 
+/**
+ * 第 11 节：模板引用
+ * 官方文档：https://cn.vuejs.org/guide/essentials/template-refs.html
+ *
+ * 通过 ref 拿到真实的 DOM 元素；组件挂载完成后才有值。
+ */
 const studentIdInput = useTemplateRef<HTMLInputElement>('studentIdInput')
 
 /** 提交表单：通知父组件，然后清空输入并聚焦 */

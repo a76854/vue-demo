@@ -169,6 +169,7 @@ onBeforeUnmount(() => {
       <button type="button" class="ghost" @click="clearRecords">清空</button>
     </div>
     <!-- 子组件通过 props 接收记录，通过 @remove 通知父组件删除 -->
+    <!-- v-for 遍历数组；:key 使用每条记录唯一的 id -->
     <ul v-if="records.length" class="records">
       <HomeworkItem
         v-for="record in records"
