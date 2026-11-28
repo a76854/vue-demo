@@ -6,7 +6,7 @@
  * ref：适合基本类型（数字、字符串等），脚本中读写要加 .value，模板中会自动解包。
  * reactive：适合对象，直接读写属性即可。
  */
-import { computed, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch, watchEffect } from 'vue'
 
 /**
  * 第 12 节：组件基础
@@ -94,6 +94,30 @@ watch(
 /** 标签页标题实时显示提交数量 */
 watchEffect(() => {
   document.title = `已提交 ${records.value.length} 份 · 作业提交板`
+})
+
+/**
+ * 第 13 节：生命周期
+ * 官方文档：https://cn.vuejs.org/guide/essentials/lifecycle.html
+ *
+ * onMounted：组件挂载到页面后执行，这里用来读取上次保存的数据。
+ * onBeforeUnmount：组件卸载前执行，这里再保存一次；真实项目里也常用于清理定时器、事件监听。
+ */
+onMounted(() => {
+  const saved = localStorage.getItem(STORAGE_KEY)
+  if (!saved) return
+
+  try {
+    records.value = JSON.parse(saved) as Homework[]
+    // 恢复数据后，让下一条新记录的 id 从最大值继续，避免重复
+    nextId = records.value.reduce((max, record) => Math.max(max, record.id), 0) + 1
+  } catch {
+    // 数据损坏时忽略，保持空列表
+  }
+})
+
+onBeforeUnmount(() => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records.value))
 })
 </script>
 
