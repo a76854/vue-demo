@@ -19,8 +19,34 @@ const course = reactive({
   total: 40,
 })
 
-/** 已提交人数：基本类型适合用 ref */
-const submitted = ref(0)
+/** 一条提交记录的 TypeScript 类型，字段和页面上的信息一一对应 */
+interface Homework {
+  id: number
+  studentId: string
+  name: string
+  url: string
+  note: string
+}
+
+/**
+ * 提交记录列表：先用两条示例数据演示 v-for。
+ * 渲染列表时要用唯一的 :key，帮助 Vue 高效更新 DOM。
+ */
+const records = ref<Homework[]>([
+  {
+    id: 1,
+    studentId: '2024001',
+    name: '张三',
+    url: 'https://example.com/zhangsan',
+    note: '第一个交',
+  },
+  { id: 2, studentId: '2024002', name: '李四', url: 'https://example.com/lisi', note: '' },
+])
+
+let nextId = 100
+
+/** 已提交人数由列表长度计算，数据和界面始终一致 */
+const submitted = computed(() => records.value.length)
 
 /**
  * 计算属性：依赖 submitted 自动更新。
@@ -29,10 +55,16 @@ const submitted = ref(0)
 const remaining = computed(() => course.total - submitted.value)
 const rate = computed(() => Math.round((submitted.value / course.total) * 100))
 
-/** 演示：提交人数 +1（事件处理第 8 节再详细讲） */
-function markSubmitted() {
-  // 在脚本里修改 ref，必须写 .value
-  submitted.value += 1
+/** 演示：向列表追加一条示例记录（事件处理下一节展开） */
+function addSample() {
+  const n = records.value.length + 1
+  records.value.push({
+    id: nextId++,
+    studentId: `2024${String(n).padStart(3, '0')}`,
+    name: `示例同学${n}`,
+    url: 'https://example.com',
+    note: '',
+  })
 }
 </script>
 
@@ -63,7 +95,7 @@ function markSubmitted() {
       ></div>
     </div>
 
-    <button type="button" @click="markSubmitted">模拟提交 +1</button>
+    <button type="button" @click="addSample">模拟提交一条</button>
 
     <!-- v-if / v-else-if / v-else 根据条件决定是否渲染元素 -->
     <p v-if="submitted === 0">还没有人提交，快来抢占第一。</p>
@@ -72,6 +104,19 @@ function markSubmitted() {
 
     <!-- v-show 只是切换 display，元素始终留在 DOM 中 -->
     <p v-show="submitted > 0" class="hint">已经有人提交了，继续保持。</p>
+  </section>
+
+  <section class="card">
+    <h2>提交记录</h2>
+    <!-- v-for 遍历数组；:key 使用每条记录唯一的 id -->
+    <ul v-if="records.length" class="records">
+      <li v-for="record in records" :key="record.id">
+        <strong>{{ record.studentId }} {{ record.name }}</strong>
+        <a :href="record.url" target="_blank" rel="noopener">{{ record.url }}</a>
+        <span v-if="record.note" class="note">{{ record.note }}</span>
+      </li>
+    </ul>
+    <p v-else>暂无提交记录。</p>
   </section>
 </template>
 
@@ -139,6 +184,34 @@ a {
 
 .hint {
   color: #2f9e7f;
+}
+
+.records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #eceef2;
+}
+
+.records li:last-child {
+  border-bottom: none;
+}
+
+.records a {
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.note {
+  color: #889;
+  font-size: 0.85rem;
 }
 
 button {
