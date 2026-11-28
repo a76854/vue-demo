@@ -2,6 +2,8 @@
 
 按 [Vue 3 官方教程](https://cn.vuejs.org/guide/introduction.html) 的基础章节，用一个贴近课堂的场景逐步讲解 Vue 3。
 
+场景是「班级作业提交板」：学生填写学号、姓名、项目地址和备注，页面汇总提交进度。
+
 每个知识点对应一个 commit，可以用 `git log --oneline` 按顺序学习。
 
 ## 运行
