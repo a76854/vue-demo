@@ -1,29 +1,51 @@
 <script setup lang="ts">
 /**
- * 第 2 节：模板语法
- * 官方文档：https://cn.vuejs.org/guide/essentials/template-syntax.html
+ * 第 3 节：响应式基础
+ * 官方文档：https://cn.vuejs.org/guide/essentials/reactivity-fundamentals.html
  *
- * {{ }} 插值里可以写 JS 表达式；v-bind（简写为 :）用于绑定 HTML 属性。
+ * ref：适合基本类型（数字、字符串等），脚本中读写要加 .value，模板中会自动解包。
+ * reactive：适合对象，直接读写属性即可。
  */
-const courseName = 'Web 前端开发'
+import { reactive, ref } from 'vue'
+
 const assignment = '个人主页'
 const today = new Date().toLocaleDateString('zh-CN')
 const repoUrl = 'https://github.com/vuejs/core'
 const tip = '提交前请确认<strong>项目地址可以公开访问</strong>。'
+
+/** 课程信息：对象适合用 reactive */
+const course = reactive({
+  name: 'Web 前端开发',
+  total: 40,
+})
+
+/** 已提交人数：基本类型适合用 ref */
+const submitted = ref(0)
+
+/** 演示：提交人数 +1（事件处理第 8 节再详细讲） */
+function markSubmitted() {
+  // 在脚本里修改 ref，必须写 .value
+  submitted.value += 1
+}
 </script>
 
 <template>
   <header class="page-header">
     <h1>班级作业提交板</h1>
-    <p>{{ courseName }} · {{ assignment }}</p>
+    <p>{{ course.name }} · {{ assignment }}</p>
     <p>今天是 {{ today }}</p>
   </header>
 
   <section class="card">
-    <!-- v-html 会把字符串当 HTML 解析。这里的内容是写死的；不要对用户输入使用 v-html。 -->
     <p v-html="tip"></p>
-    <!-- :href 是 v-bind:href 的简写 -->
     <a :href="repoUrl" target="_blank" rel="noopener">参考：Vue 官方仓库</a>
+  </section>
+
+  <section class="card">
+    <h2>提交进度</h2>
+    <!-- 模板中 ref 会自动解包，所以写 submitted，而不是 submitted.value -->
+    <p>已提交 {{ submitted }} 人，共 {{ course.total }} 人</p>
+    <button type="button" @click="markSubmitted">模拟提交 +1</button>
   </section>
 </template>
 
@@ -43,11 +65,20 @@ p {
   color: #667;
 }
 
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
 .card {
   padding: 1rem 1.25rem;
   border: 1px solid #e3e6ea;
   border-radius: 10px;
   background: #fff;
+}
+
+.card + .card {
+  margin-top: 1rem;
 }
 
 .card p {
@@ -56,5 +87,18 @@ p {
 
 a {
   color: #2f9e7f;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #42b883;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #369b6f;
 }
 </style>
